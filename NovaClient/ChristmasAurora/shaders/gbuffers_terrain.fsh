@@ -75,12 +75,15 @@ void main(){
     float exposed = smoothstep(0.80, 0.93, lmcoord.y) * (1.0 - smoothstep(0.55, 0.85, lmcoord.x));
     float sm = top * exposed;
     if(sm > 0.01){
-        vec2 cell = floor(worldPos.xz * 8.0 + vec2(worldPos.y * 8.0, worldPos.y * 3.0));
-        snowMask = sm * step(hash12(cell), SNOW_COVERAGE * mix(0.7, 1.0, smoothstep(0.6, 0.9, worldN.y)));
+        vec2 cell = floor(worldPos.xz * 4.0 + vec2(worldPos.y * 4.0, worldPos.y * 1.5));
+        float snowNoise = hash12(cell);
+        float snowThresh = SNOW_COVERAGE * mix(0.7, 1.0, smoothstep(0.6, 0.9, worldN.y));
+        snowMask = sm * smoothstep(snowThresh - 0.08, snowThresh + 0.02, 1.0 - snowNoise);
         vec3 snow = vec3(0.92, 0.95, 1.0) * (0.94 + 0.06 * hash12(cell + 7.0));
   #ifdef SNOW_SPARKLE
-        vec2 sc = floor(worldPos.xz * 16.0);
-        snow += step(0.985, hash12(sc + floor(frameTimeCounter * 2.0))) * 0.6;
+        vec2 sc = floor(worldPos.xz * 10.0);
+        float sp = smoothstep(0.994, 0.999, hash12(sc + floor(frameTimeCounter * 0.8)));
+        snow += sp * 0.12;
   #endif
         float ao = max(max(glcolor.r, glcolor.g), glcolor.b);
         col = mix(col, snow * ao, snowMask);
@@ -95,6 +98,13 @@ void main(){
     float vis = shadowVis(shadowPos, ndl);
     float skyE = smoothstep(0.55, 0.95, lmcoord.y);
     light *= mix(1.0, mix(1.0 - SHADOW_STRENGTH, 1.0, vis), skyE);
+#else
+    vec3 n = normalize(worldN);
+    vec3 sunDir = normalize(sunPosition);
+    float ndl = max(dot(n, sunDir), 0.0);
+    float skyE = smoothstep(0.55, 0.95, lmcoord.y);
+    float day = 1.0 - night;
+    light *= 0.88 + 0.18 * ndl * skyE * day + 0.06 * skyE * night;
 #endif
 
     col *= light;
@@ -141,7 +151,8 @@ void main(){
 
 #ifdef ICE_SPARKLE
     if(id == 10030){
-        col += step(0.985, hash12(floor(worldPos.xz * 16.0) + floor(worldPos.y * 16.0) * 13.7 + floor(frameTimeCounter * 2.0))) * 0.5;
+        float sp = smoothstep(0.994, 0.999, hash12(floor(worldPos.xz * 10.0) + floor(worldPos.y * 10.0) * 13.7 + floor(frameTimeCounter * 0.8)));
+        col += sp * 0.12;
     }
 #endif
 

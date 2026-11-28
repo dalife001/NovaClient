@@ -109,11 +109,12 @@ void main(){
             float c = clamp(dot(d, md), -1.0, 1.0);
             float full = abs(float(moonPhase) - 4.0) / 4.0;
             float ang = acos(c);
-            float glow = pow(max(c, 0.0), 24.0) * 0.5;
-            float ring = exp(-pow((ang - 0.38) * 18.0, 2.0)) * 0.35;
-            float up = smoothstep(-0.25, 0.1, md.y);
-            float h = (glow + ring) * (0.35 + 0.65 * full) * night * up * (1.0 - rainStrength * 0.7);
-            col += vec3(0.55, 0.70, 1.0) * h * MOON_HALO_BRIGHTNESS;
+            float glow = pow(max(c, 0.0), 18.0) * 0.22;
+            float ring = exp(-pow((ang - 0.32) * 10.0, 2.0)) * 0.12;
+            float up = smoothstep(-0.2, 0.15, md.y);
+            float skyFade = smoothstep(0.0, 0.08, d.y);
+            float h = (glow + ring) * (0.45 + 0.55 * full) * night * up * skyFade * (1.0 - rainStrength * 0.8);
+            col += vec3(0.62, 0.74, 1.0) * h * MOON_HALO_BRIGHTNESS;
         }
 #endif
     }

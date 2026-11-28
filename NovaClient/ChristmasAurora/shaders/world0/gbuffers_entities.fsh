@@ -23,14 +23,21 @@ void main(){
         float exposed = smoothstep(0.72, 0.96, lmcoord.y) * (1.0 - smoothstep(0.35, 0.90, lmcoord.x));
         vec2  cell    = floor(worldPos.xz * 6.0 + worldPos.y * 2.0);
         float n = hash12(cell);
-        float m = top * exposed * smoothstep(1.0 - MOB_SNOW_AMOUNT, 1.0 - MOB_SNOW_AMOUNT + 0.25, n);
-        m *= 0.55;
-        vec3 snow = vec3(0.93, 0.96, 1.0) * (0.85 + 0.15 * dot(c.rgb, vec3(0.299, 0.587, 0.114)));
+        float m = top * exposed * smoothstep(1.0 - MOB_SNOW_AMOUNT * 0.7, 1.0, n);
+        m *= 0.28;
+        vec3 snow = vec3(0.93, 0.96, 1.0) * (0.88 + 0.12 * dot(c.rgb, vec3(0.299, 0.587, 0.114)));
         c.rgb = mix(c.rgb, snow, clamp(m, 0.0, 1.0));
     }
 #endif
     c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
-    c.rgb *= getLight(lmcoord);
+    vec3 light = getLight(lmcoord);
+    vec3 n = normalize(worldN);
+    vec3 sunDir = normalize(sunPosition);
+    float ndl = max(dot(n, sunDir), 0.0);
+    float skyE = smoothstep(0.55, 0.95, lmcoord.y);
+    float night = getNight();
+    light *= 0.88 + 0.20 * ndl * skyE * (1.0 - night) + 0.06 * skyE * night;
+    c.rgb *= light;
     c.rgb = applyFogMist(c.rgb, dist, worldPos.y);
     gl_FragData[0] = c;
 }

@@ -42,8 +42,8 @@ void main(){
   #endif
     } else if(id == 10031){
   #ifdef ICE_SPARKLE
-        float sp = step(0.985, hash12(floor(worldPos.xz * 16.0) + floor(worldPos.y * 16.0) * 13.7 + floor(frameTimeCounter * 2.0)));
-        c.rgb += sp * 0.5;
+        float sp = smoothstep(0.994, 0.999, hash12(floor(worldPos.xz * 10.0) + floor(worldPos.y * 10.0) * 13.7 + floor(frameTimeCounter * 0.8)));
+        c.rgb += sp * 0.12;
   #endif
     } else {
   #ifdef COLD_WATER

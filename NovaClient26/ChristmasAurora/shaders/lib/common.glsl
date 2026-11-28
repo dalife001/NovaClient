@@ -20,9 +20,12 @@ float getNight(){
 }
 
 vec3 getLight(vec2 lm){
-    vec3 l = texture2D(lightmap, lm).rgb;
-    float warm = WARM_LIGHT * smoothstep(0.15, 0.9, lm.x) * (1.0 - lm.y);
-    l *= mix(vec3(1.0), vec3(1.15, 0.92, 0.72), warm);
+    vec2 clm = clamp(lm, vec2(0.0625), vec2(0.9375));
+    vec3 l = texture2D(lightmap, clm).rgb;
+    float block = smoothstep(0.02, 0.95, lm.x);
+    float warm = WARM_LIGHT * block;
+    l *= mix(vec3(1.0), vec3(1.45, 1.18, 0.82), warm * 0.85);
+    l += vec3(0.18, 0.11, 0.05) * block * (1.0 - lm.y * 0.35);
     return l * BRIGHTNESS;
 }
 

@@ -28,7 +28,14 @@ void main(){
     }
 #endif
     c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
-    c.rgb *= getLight(lmcoord);
+    vec3 light = getLight(lmcoord);
+    vec3 n = normalize(worldN);
+    vec3 sunDir = normalize(sunPosition);
+    float ndl = max(dot(n, sunDir), 0.0);
+    float skyE = smoothstep(0.55, 0.95, lmcoord.y);
+    float night = getNight();
+    light *= 0.88 + 0.20 * ndl * skyE * (1.0 - night) + 0.06 * skyE * night;
+    c.rgb *= light;
     c.rgb = applyFogMist(c.rgb, dist, worldPos.y);
     gl_FragData[0] = c;
 }
